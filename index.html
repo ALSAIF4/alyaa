@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>هدية لكِ ♥</title>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#07020a;color:#ffe3ee;font-family:Tajawal,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}
+#top{position:fixed;top:calc(5vh + env(safe-area-inset-top));inset-inline:0;text-align:center;padding:0 20px;pointer-events:none;transition:opacity .6s}
+h1{font:700 clamp(30px,8vw,54px) 'Aref Ruqaa',serif;text-shadow:0 0 24px #ff2e7e}
+p{font-size:clamp(16px,4.3vw,21px);line-height:1.8;margin-top:8px;color:#f6b8d0}
+#btn{position:fixed;bottom:calc(14vh + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font:700 18px Tajawal,sans-serif;color:#fff;background:#c2155b;border:0;border-radius:40px;padding:13px 34px;box-shadow:0 0 28px #ff2e7e99;cursor:pointer;white-space:nowrap}
+#code{position:fixed;bottom:env(safe-area-inset-bottom);inset-inline:0;height:9vh;overflow:hidden;direction:ltr;text-align:left;padding:4px 14px;font:11px/1.6 monospace;color:#a8627f;white-space:pre;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="top"><h1 id="h"></h1><p id="s"></p></div>
+<button id="btn"></button>
+<div id="code"></div>
+<script>
+/* ✏️✏️✏️ عدّل هنا فقط ✏️✏️✏️ */
+const NAME   = "علياء";      // اكتب اسمها بين القوسين
+const SENDER = "السيف";       // اسمك
+const SONG   = "song.mp3";            // اختياري: اسم ملف أغنية مثل "song.mp3"
+
+const SCENES = [
+ {shape:"envelope", title:"رسالة إلى "+NAME, text:"مكتوبة بالكود، ومرسلة من القلب", btn:"افتحي الرسالة 💌"},
+ {shape:"couple",   title:"ما لقيت كلمات", text:"فقدّمت لكِ وردة", btn:"خذي الوردة 🌹"},
+ {shape:"bouquet",  title:"بل باقة كاملة", text:" الورد الحقيقي يذبل، وهذا لا يذبل أبداً مثلك تماماً", btn:"وبعد؟"},
+ {shape:"ring",     title:"ووعد صغير", text:"أن أبقى أختارك كل يوم", btn:"إلى متى؟"},
+ {shape:"infinity", title:"إلى ما لا نهاية", text:"while (true) { أحبك(); }", btn:"عندي مفاجأة 🎂"},
+ {shape:"cake",     title:"تمنّي أمنية", text:"ثم المسي الزر لإطفاء الشموع", btn:"أطفئي الشموع 🌬️"},
+ {shape:"heart",    title:"كل عام وأنتِ بخير يا "+NAME, text:"أحبك بكل لغات العالم — "+SENDER, btn:"من البداية ↻"}
+];
+/* ——— نهاية التعديل ——— */
+
+const c=document.getElementById('c'),x=c.getContext('2d');
+let W,H,D;
+function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;x.setTransform(D,0,0,D,0,0)}
+size();addEventListener('resize',size);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+/* رسم الأشكال على لوحة مخفية 400×400 ثم تحويلها إلى نقاط */
+const o=document.createElement('canvas');o.width=o.height=400;
+const g=o.getContext('2d',{willReadFrequently:true});
+const PINK='#ff2e7e',LIGHT='#ffc2da',DEEP='#a80f4c',GREEN='#2f8f68',BLUE='#8a8fd0',GOLD='#ffd27a';
+function line(d,col,w){g.strokeStyle=col;g.lineWidth=w;g.stroke(new Path2D(d))}
+function fill(d,col){g.fillStyle=col;g.fill(new Path2D(d))}
+function dot(a,b,r,col){g.fillStyle=col;g.beginPath();g.arc(a,b,r,0,7);g.fill()}
+function rose(a,b,r){dot(a,b,r,DEEP);for(let i=0;i<4;i++){g.strokeStyle=i%2?PINK:LIGHT;g.lineWidth=r*.13;g.beginPath();g.arc(a,b,r*(.9-i*.22),i*2,i*2+4.6);g.stroke()}}
+const DRAW={
+ envelope(){line("M50 130H350V310H50Z M50 130L200 240L350 130 M50 310L150 205 M350 310L250 205",LIGHT,10);
+  fill("M200 130C120 75 165 30 200 70C235 30 280 75 200 130Z",PINK)},
+ couple(){dot(105,85,30,'#c58ac4');fill("M75 125Q105 110 135 130L175 185L165 198L130 165L135 245L125 375H105L102 270L90 375H68L75 240Z",'#b579b5');
+  dot(295,100,28,BLUE);dot(318,112,19,BLUE);fill("M270 135Q295 125 315 140L335 250L355 310H235L265 230L267 180L230 200L222 188L265 145Z",BLUE);
+  fill("M270 308H283V375H270Z M303 308H316V375H303Z",BLUE);line("M198 195V275",GREEN,8);rose(198,170,32)},
+ bouquet(){[[120,190],[200,200],[280,190],[160,140],[245,140]].forEach(p=>line(`M${p} L200 320`,GREEN,9));
+  line("M200 320L170 385 M200 320L200 390 M200 320L230 385",LIGHT,9);
+  [[110,170],[290,170],[150,100],[255,100],[200,170]].forEach(p=>rose(...p,48));
+  line("M200 320C130 275 130 350 200 320C270 275 270 350 200 320",LIGHT,9)},
+ ring(){g.strokeStyle=LIGHT;g.lineWidth=20;g.beginPath();g.arc(200,255,105,0,7);g.stroke();
+  fill("M140 100L170 60H230L260 100L200 165Z",PINK);line("M140 100H260 M170 60L200 165L230 60",LIGHT,5)},
+ infinity(){line("M200 200C260 100 380 110 380 200S260 300 200 200S20 110 20 200S140 300 200 200",PINK,30);
+  fill("M55 150C5 118 30 80 55 105C80 80 105 118 55 150Z",LIGHT)},
+ cake(lit){fill("M60 270H340V370H60Z",DEEP);fill("M100 185H300V270H100Z",PINK);
+  line("M60 285q23 30 46 0t47 0t47 0t47 0t47 0t46 0 M100 198q20 25 40 0t40 0t40 0t40 0t40 0",LIGHT,9);
+  [140,200,260].forEach(a=>{fill(`M${a-7} 125h14v60h-14z`,LIGHT);if(lit)fill(`M${a} 62Q${a+25} 105 ${a} 118Q${a-25} 105 ${a} 62Z`,GOLD)})}
+};
+
+const N=innerWidth<600?1100:1600;
+const WORDS=["أحبك","love","amo","♥","aşk","사랑","愛","ti amo","1","0","♥","♥"];
+const P=Array.from({length:N},()=>({x:rnd(0,W),y:rnd(0,H),tx:0,ty:0,z:0,col:PINK,ch:'♥',k:rnd(.035,.09),ph:rnd(0,7)}));
+let idx=-1,spin=false,lit=true,fireworks=[],ready=true;
+
+function sample(name){
+ g.clearRect(0,0,400,400);DRAW[name](lit);
+ const d=g.getImageData(0,0,400,400).data,pts=[];
+ for(let b=0;b<400;b+=4)for(let a=0;a<400;a+=4){const i=(b*400+a)*4;
+  if(d[i+3]>150)pts.push([a-200,b-200,0,`rgb(${d[i]&240},${d[i+1]&240},${d[i+2]&240})`])}
+ return pts.sort(()=>Math.random()-.5);
+}
+function heart3d(){
+ return Array.from({length:N},(_,i)=>{const t=rnd(0,6.283),r=Math.sqrt(Math.random());
+  return[16*Math.sin(t)**3*r*11.5, -(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*r*11.5,
+   rnd(-55,55)*Math.sqrt(1-r*r), i%5?PINK:LIGHT]});
+}
+function setShape(name){
+ spin=name==="heart";
+ const pts=spin?heart3d():sample(name);
+ P.forEach((p,i)=>{const q=pts[i%pts.length];p.tx=q[0];p.ty=q[1];p.z=q[2];p.col=q[3];
+  p.ch=spin&&i%6===0?WORDS[i/6%WORDS.length|0]:'♥'});
+}
+/* كل رمز يُرسم مرة واحدة ويُحفظ ليكون العرض سريعاً */
+const cache={};
+function sprite(ch,col){
+ const key=ch+col;if(cache[key])return cache[key];
+ const s=document.createElement('canvas'),q=s.getContext('2d');s.width=96;s.height=32;
+ q.font='bold 18px Tajawal,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillStyle=col;q.shadowColor=col;q.shadowBlur=5;q.fillText(ch,48,16);
+ return cache[key]=s;
+}
+function frame(t){
+ x.fillStyle='rgba(7,2,10,.38)';x.fillRect(0,0,W,H);
+ const S=Math.min(W/430,H*.52/400),a=spin?t/1800:0,beat=1+.035*Math.max(0,Math.sin(t/240))**6;
+ for(const p of P){
+  const X=(p.tx*Math.cos(a)+p.z*Math.sin(a))*S*beat, Z=p.z*Math.cos(a)-p.tx*Math.sin(a);
+  p.x+=(W/2+X+Math.sin(t/600+p.ph)*1.6-p.x)*p.k;
+  p.y+=(H*.56+p.ty*S*beat+Math.cos(t/700+p.ph)*1.6-p.y)*p.k;
+  x.globalAlpha=spin?Math.max(.3,Math.min(1,.7+Z/150)):.75+.25*Math.sin(t/300+p.ph);
+  const k=Math.max(.55,S*(p.ch==='♥'?.7:.85));
+  x.drawImage(sprite(p.ch,p.col),p.x-48*k,p.y-16*k,96*k,32*k);
+ }
+ /* بتلات متساقطة وألعاب نارية */
+ x.globalAlpha=.6;x.fillStyle=PINK;
+ for(let i=0;i<22;i++){const py=(t*(.02+i%5*.008)+i*137)%(H+20)-10,px=(i*89+Math.sin(t/900+i)*40+W)%W;
+  x.beginPath();x.ellipse(px,py,5,3,t/600+i,0,7);x.fill()}
+ fireworks=fireworks.filter(f=>f.life>0);
+ for(const f of fireworks){f.x+=f.vx;f.y+=f.vy;f.vy+=.04;f.life-=.013;x.globalAlpha=Math.max(0,f.life);x.fillStyle=f.col;x.fillRect(f.x,f.y,3,3)}
+ x.globalAlpha=1;requestAnimationFrame(frame);
+}
+function boom(){
+ const a=rnd(W*.1,W*.9),b=rnd(H*.15,H*.5),col=[PINK,LIGHT,GOLD,BLUE][rnd(0,4)|0];
+ for(let i=0;i<70;i++){const q=rnd(0,7),v=rnd(.5,4);fireworks.push({x:a,y:b,vx:Math.cos(q)*v,vy:Math.sin(q)*v,col,life:1})}
+}
+
+/* الموسيقى: أغنية Happy Birthday بصوت صندوق موسيقي */
+let ac,audio;
+function playSong(){
+ if(SONG){audio=audio||new Audio(SONG);audio.play().catch(()=>{});return}
+ ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+ const notes=[[392,.75],[392,.25],[440,1],[392,1],[523,1],[494,2],[392,.75],[392,.25],[440,1],[392,1],[587,1],[523,2],[392,.75],[392,.25],[784,1],[659,1],[523,1],[494,1],[440,2],[698,.75],[698,.25],[659,1],[523,1],[587,1],[523,3]];
+ let at=ac.currentTime+.1;
+ for(const [f,d] of notes){const os=ac.createOscillator(),v=ac.createGain();os.type='triangle';os.frequency.value=f;
+  v.gain.setValueAtTime(.18,at);v.gain.exponentialRampToValueAtTime(.001,at+d*.55+.3);
+  os.connect(v).connect(ac.destination);os.start(at);os.stop(at+d*.55+.35);at+=d*.55}
+}
+
+const $=id=>document.getElementById(id),btn=$('btn'),top_=$('top');
+function show(i){
+ idx=i;const s=SCENES[i];lit=true;setShape(s.shape);
+ top_.style.opacity=0;setTimeout(()=>{$('h').textContent=s.title;$('s').textContent=s.text;btn.textContent=s.btn;top_.style.opacity=1},450);
+}
+let party;
+btn.onclick=()=>{
+ if(!ready)return;ready=false;
+ const s=SCENES[idx];let wait=800;
+ if(s.shape==="cake"){ lit=false;setShape("cake");playSong();wait=2600;$('h').textContent="تحققت إن شاء الله ✨";
+  [0,300,700,1100,1600].forEach(d=>setTimeout(boom,d));setTimeout(()=>{show(idx+1);party=setInterval(boom,1100)},2000)}
+ else{ const next=(idx+1)%SCENES.length;if(!next)clearInterval(party);show(next)}
+ setTimeout(()=>ready=true,wait);
+};
+/* شريط الكود */
+const LINES=['const her = "'+NAME+'";','let love = Infinity;','function celebrate(her) {','  bloom(roses);','  light(candles);','  return her.smile();','}','while (heart.isBeating()) love++;','celebrate(her); // ♥'];
+let li=0,ci=0,out=[""];
+setInterval(()=>{const l=LINES[li%LINES.length];out[out.length-1]=l.slice(0,++ci);
+ if(ci>=l.length){li++;ci=0;out.push("");out=out.slice(-3)}
+ $('code').textContent=out.join('\n')+'▌'},60);
+
+show(0);requestAnimationFrame(frame);
+</script>
+</body>
+</html>
